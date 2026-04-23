@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Deploy</title>
+</head>
+<body style="font-family: Arial; padding: 40px;">
+
+    <h2>🚀 Enter GitHub Repo</h2>
+
+    <form id="repoForm">
+        <input type="text" id="repo"
+               placeholder="https://github.com/user/repo"
+               style="width: 400px; padding: 10px;" required>
+        <br><br>
+        <button type="submit">Submit</button>
+    </form>
+
+    <h3 id="result"></h3>
+    <h3 id="status"></h3>
+
+<script>
+const form = document.getElementById("repoForm");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const repo = document.getElementById("repo").value;
+    const status = document.getElementById("status");
+
+    status.innerText = "⏳ Cloning repo...";
+
+    try {
+        const res = await fetch("/submit", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ repo: repo })
+        });
+
+        const data = await res.json();
+
+        if (data.status === "success") {
+            status.innerText = "✅ " + data.message;
+        } else {
+            status.innerText = "❌ " + data.error;
+        }
+
+    } catch (err) {
+        status.innerText = "❌ Request failed";
+    }
+});
+</script>
+
+</body>
+</html>
